@@ -20,6 +20,10 @@ const kitchenPath = `${appBase}?admin=1`
 const motionTime = { quick: 0.16, standard: 0.24 }
 const motionSpring = { type: 'spring', damping: 30, stiffness: 260 }
 const adminTodayKey = new Date().toLocaleDateString('en-CA')
+const formatAdminPrice = (value) => {
+  const digits = String(value ?? '').replace(/\D/g, '')
+  return digits ? new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(Number(digits)) : ''
+}
 
 function Icon({ name, size = 20 }) {
   const shared = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
@@ -257,8 +261,10 @@ function MenuPage({ guest, table, onReset }) {
 
 function KitchenPage() {
   const [session, setSession] = useState(null)
+  const [checkingSession, setCheckingSession] = useState(isSupabaseConfigured)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [signingIn, setSigningIn] = useState(false)
   const [orders, setOrders] = useState([])
   const [error, setError] = useState('')
   const [status, setStatus] = useState('Conectando…')
@@ -271,20 +277,25 @@ function KitchenPage() {
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
-      getOrders().then(setOrders).catch((e) => setError(e.message))
-      setStatus('Modo demostración · solo en este navegador')
-      const unsubscribe = subscribeToOrders(setOrders)
-      return unsubscribe
+      setStatus('Acceso protegido · configuración pendiente')
+      return undefined
     }
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession))
-    return () => listener.subscription.unsubscribe()
+    let active = true
+    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+      if (sessionError) throw sessionError
+      if (active) { setSession(data.session); setCheckingSession(false) }
+    }).catch((sessionError) => { if (active) { setError(sessionError.message); setCheckingSession(false) } })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession)
+      setCheckingSession(false)
+    })
+    return () => { active = false; listener.subscription.unsubscribe() }
   }, [])
 
   useEffect(() => subscribeToMenuOverrides(setMenuOverrides), [])
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !session) return
+    if (!isSupabaseConfigured || session?.user?.app_metadata?.role !== 'staff') return
     let active = true
     setStatus('Conectando en vivo…')
     getOrders().then((rows) => { if (active) { setOrders(rows); setStatus('Pedidos en vivo · conectado') } }).catch((e) => setError(e.message))
@@ -297,8 +308,17 @@ function KitchenPage() {
   async function login(event) {
     event.preventDefault()
     setError('')
-    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password })
-    if (loginError) setError(loginError.message)
+    setSigningIn(true)
+    try {
+      const { data, error: loginError } = await supabase.auth.signInWithPassword({ email, password })
+      if (loginError) throw loginError
+      if (data.user?.app_metadata?.role !== 'staff') {
+        await supabase.auth.signOut()
+        setError('Esta cuenta no tiene permisos para entrar al panel.')
+      }
+    } catch (loginError) {
+      setError(loginError.message || 'No pudimos iniciar sesión. Revisa tus datos e inténtalo de nuevo.')
+    } finally { setSigningIn(false) }
   }
 
   async function changeStatus(order, nextStatus) {
@@ -336,19 +356,21 @@ function KitchenPage() {
   const todaysOrders = orders.filter((order) => new Date(order.created_at).toLocaleDateString('en-CA') === adminTodayKey)
   const todaysSales = todaysOrders.filter((order) => order.status !== 'nuevo').reduce((sum, order) => sum + Number(order.total || 0), 0)
   const managedMenu = applyMenuOverrides(menuItemsWithDrinks, menuOverrides)
+  const isStaff = session?.user?.app_metadata?.role === 'staff'
   const visibleMenu = managedMenu.filter((item) => (menuCategory === 'todas' || item.category === menuCategory)
     && (!menuSearch.trim() || item.name.toLocaleLowerCase('es').includes(menuSearch.trim().toLocaleLowerCase('es'))))
 
   return <main className="kitchen-page">
     <header className="kitchen-header"><Brand compact/><a className="back-menu" href={appHome}>← Volver a la carta</a><div className="connection-status"><span className={isSupabaseConfigured ? 'live-dot' : 'demo-dot'}/>{status}</div>{isSupabaseConfigured && session && <button className="logout-button admin-logout" onClick={() => supabase.auth.signOut()} type="button"><Icon name="logout" size={16}/> Salir</button>}</header>
-    {isSupabaseConfigured && !session ? <form className="staff-login" onSubmit={login}><span className="section-kicker">ACCESO DEL EQUIPO</span><h1>Administración</h1><p>Accede para gestionar pedidos y disponibilidad del menú.</p><label htmlFor="staff-email">Correo del equipo</label><input autoComplete="username" id="staff-email" onChange={(e) => setEmail(e.target.value)} type="email" value={email}/><label htmlFor="staff-password">Contraseña</label><input autoComplete="current-password" id="staff-password" onChange={(e) => setPassword(e.target.value)} type="password" value={password}/>{error && <p className="form-error" role="alert">{error}</p>}<button className="button button-primary" type="submit">Entrar al panel <Icon name="arrow"/></button></form>
-      : <section className="orders-board"><div className="board-title"><div><span className="section-kicker">FOGÓN & LEÑA · ADMINISTRACIÓN</span><h1>Panel del restaurante</h1><p>Pedidos, tiempos y carta en un solo lugar.</p></div>{!isSupabaseConfigured && <span className="admin-mode-badge"><span className="demo-dot"/> Modo local</span>}</div>
-        {!isSupabaseConfigured && <aside className="admin-notice"><strong>Vista de demostración</strong><span>Los pedidos y ajustes de carta se guardan en este navegador. La sincronización entre dispositivos y la publicación central del menú requieren conectar una base de datos.</span></aside>}
+    {!isSupabaseConfigured ? <section className="admin-locked"><div className="setup-icon"><Icon name="flame" size={24}/></div><span className="section-kicker">ACCESO PROTEGIDO</span><h1>Activa el ingreso del equipo</h1><p>Para usar usuario y contraseña, conecta Supabase. El panel permanecerá cerrado hasta que la autenticación esté configurada.</p><ol><li>Crea un proyecto y ejecuta <code>supabase/schema.sql</code>.</li><li>Crea el usuario del equipo en Supabase Auth y asígnale <code>app_metadata.role = staff</code>.</li><li>En GitHub, agrega los secretos <code>VITE_SUPABASE_URL</code> y <code>VITE_SUPABASE_ANON_KEY</code> en Settings → Secrets and variables → Actions.</li><li>Vuelve a ejecutar el despliegue de GitHub Pages.</li></ol><a className="button button-primary" href={appHome}>Volver a la carta <Icon name="arrow"/></a></section>
+      : checkingSession ? <section aria-live="polite" className="admin-auth-loading">Verificando acceso del equipo…</section>
+      : !isStaff ? <form className="staff-login" onSubmit={login}><span className="section-kicker">ACCESO DEL EQUIPO</span><h1>Administración</h1><p>Ingresa con el correo y la contraseña asignados al personal.</p><label htmlFor="staff-email">Usuario (correo del equipo)</label><input autoComplete="username" id="staff-email" onChange={(e) => setEmail(e.target.value)} required type="email" value={email}/><label htmlFor="staff-password">Contraseña</label><input autoComplete="current-password" id="staff-password" onChange={(e) => setPassword(e.target.value)} required type="password" value={password}/>{error && <p className="form-error" role="alert">{error}</p>}<button className="button button-primary" disabled={signingIn} type="submit">{signingIn ? 'Verificando…' : 'Entrar al panel'} <Icon name="arrow"/></button></form>
+      : <section className="orders-board"><div className="board-title"><div><span className="section-kicker">FOGÓN & LEÑA · ADMINISTRACIÓN</span><h1>Panel del restaurante</h1><p>Pedidos, tiempos y carta en un solo lugar.</p></div></div>
         {error && <p className="form-error" role="alert">{error}</p>}{savedMessage && <p className="admin-saved" role="status">{savedMessage}</p>}
         <div className="admin-stats"><article><span>Pedidos nuevos</span><strong>{newOrders.length}</strong><small>Esperando al equipo</small></article><article><span>En preparación</span><strong>{preparing.length}</strong><small>En cocina ahora</small></article><article><span>Listos</span><strong>{ready.length}</strong><small>Por entregar</small></article><article><span>Ventas procesadas hoy</span><strong>{formatPrice(todaysSales)}</strong><small>{todaysOrders.length} pedidos recibidos</small></article></div>
         <nav className="admin-tabs" aria-label="Secciones administrativas"><button aria-pressed={activePanel === 'pedidos'} className={activePanel === 'pedidos' ? 'active' : ''} onClick={() => setActivePanel('pedidos')} type="button">Pedidos <span>{newOrders.length}</span></button><button aria-pressed={activePanel === 'menu'} className={activePanel === 'menu' ? 'active' : ''} onClick={() => setActivePanel('menu')} type="button">Administrar carta <span>{managedMenu.length}</span></button></nav>
         {activePanel === 'pedidos' ? <div className="order-columns"><OrderColumn title="Nuevos" orders={newOrders} action="Aceptar pedido" nextStatus="en preparación" onStatus={changeStatus}/><OrderColumn title="En preparación" orders={preparing} action="Marcar listo" nextStatus="listo" onStatus={changeStatus}/><OrderColumn title="Listos" orders={ready}/></div>
-          : <section className="admin-menu"><div className="admin-menu-heading"><div><h2>Productos de la carta</h2><p>Actualiza precios y disponibilidad de platos y jugos.</p></div><label className="admin-menu-search"><span className="sr-only">Buscar producto</span><input onChange={(event) => setMenuSearch(event.target.value)} placeholder="Buscar producto" value={menuSearch}/></label></div><aside className="admin-menu-notice">Los cambios se guardan en este navegador y todavía no actualizan la carta en los códigos QR de otros teléfonos.</aside><div className="admin-category-tabs" aria-label="Filtrar productos por categoría"><button aria-pressed={menuCategory === 'todas'} className={menuCategory === 'todas' ? 'active' : ''} onClick={() => setMenuCategory('todas')} type="button">Todas</button>{categories.filter((category) => category.id !== 'licores').map((category) => <button aria-pressed={menuCategory === category.id} className={menuCategory === category.id ? 'active' : ''} key={category.id} onClick={() => setMenuCategory(category.id)} type="button">{category.label}</button>)}</div><div className="admin-menu-list">{visibleMenu.map((item) => <article className={`admin-menu-row${item.available === false ? ' unavailable' : ''}`} key={item.id}><div className="admin-product"><strong>{item.name}</strong><span>{categories.find((category) => category.id === item.category)?.label || 'Bebida'}</span></div><form className="admin-price-form" onSubmit={(event) => { event.preventDefault(); savePrice(item) }}><label className="sr-only" htmlFor={`price-${item.id}`}>Precio de {item.name} en pesos</label><span>$</span><input id={`price-${item.id}`} inputMode="numeric" min="1" onChange={(event) => setPriceDrafts((current) => ({ ...current, [item.id]: event.target.value }))} placeholder={item.pricePending ? 'Definir precio' : String(item.price)} type="number" value={priceDrafts[item.id] ?? ''}/><button className="admin-save-price" type="submit">Guardar precio</button></form><label className="availability-toggle"><input checked={item.available !== false} onChange={() => toggleItem(item)} type="checkbox"/><span>{item.available === false ? 'Oculto' : 'Visible'}</span></label></article>)}{!visibleMenu.length && <p className="admin-menu-empty">No hay productos que coincidan con tu búsqueda.</p>}</div></section>}
+            : <section className="admin-menu"><div className="admin-menu-heading"><div><h2>Productos de la carta</h2><p>Actualiza precios en pesos colombianos y disponibilidad de platos y jugos.</p></div><label className="admin-menu-search"><span className="sr-only">Buscar producto</span><input onChange={(event) => setMenuSearch(event.target.value)} placeholder="Buscar producto" value={menuSearch}/></label></div><aside className="admin-menu-notice">Los cambios se guardan en este navegador y todavía no actualizan la carta en los códigos QR de otros teléfonos.</aside><div className="admin-category-tabs" aria-label="Filtrar productos por categoría"><button aria-pressed={menuCategory === 'todas'} className={menuCategory === 'todas' ? 'active' : ''} onClick={() => setMenuCategory('todas')} type="button">Todas</button>{categories.filter((category) => category.id !== 'licores').map((category) => <button aria-pressed={menuCategory === category.id} className={menuCategory === category.id ? 'active' : ''} key={category.id} onClick={() => setMenuCategory(category.id)} type="button">{category.label}</button>)}</div><div className="admin-menu-list">{visibleMenu.map((item) => <article className={`admin-menu-row${item.available === false ? ' unavailable' : ''}`} key={item.id}><div className="admin-product"><strong>{item.name}</strong><span>{categories.find((category) => category.id === item.category)?.label || 'Bebida'}</span></div><form className="admin-price-form" onSubmit={(event) => { event.preventDefault(); savePrice(item) }}><label className="sr-only" htmlFor={`price-${item.id}`}>Precio de {item.name} en pesos colombianos</label><span>$</span><input id={`price-${item.id}`} inputMode="numeric" min="1" onChange={(event) => setPriceDrafts((current) => ({ ...current, [item.id]: event.target.value.replace(/\D/g, '') }))} placeholder={item.pricePending ? 'Ej. 25.000' : formatAdminPrice(item.price)} type="text" value={formatAdminPrice(priceDrafts[item.id] ?? '')}/><button className="admin-save-price" type="submit">Guardar precio</button></form><label className="availability-toggle"><input checked={item.available !== false} onChange={() => toggleItem(item)} type="checkbox"/><span>{item.available === false ? 'Oculto' : 'Visible'}</span></label></article>)}{!visibleMenu.length && <p className="admin-menu-empty">No hay productos que coincidan con tu búsqueda.</p>}</div></section>}
       </section>}
   </main>
 }
