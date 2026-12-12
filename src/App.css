@@ -21,6 +21,7 @@
 }
 
 * { box-sizing: border-box; }
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html { scroll-behavior: smooth; background: var(--ink); overflow-x: clip; }
 body { margin: 0; min-width: 320px; font-family: var(--font-body); color: var(--ink); background: #f8edda; }
 button, input { font: inherit; }
@@ -325,7 +326,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .welcome-intro { font-size: 13px; max-width: 330px; margin-bottom: 0; }
   .welcome-note { display: none; }
   .welcome-form { width: 100%; min-width: 0; padding: 20px 17px; border-radius: 12px; }
-  .welcome-form input { height: 52px; }
+  .welcome-form input, .staff-login input { height: 52px; font-size: 16px; }
   .qr-help { gap: 10vh; padding-top: 24px; }
   .qr-help-card { width: 100%; }
   .welcome-form label { margin-top: 17px; }
