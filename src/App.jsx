@@ -12,6 +12,10 @@ function getQrTable() {
   return /^\d{1,3}$/.test(raw) && Number(raw) > 0 ? String(Number(raw)) : ''
 }
 
+const appBase = import.meta.env.BASE_URL
+const appHome = appBase
+const kitchenPath = `${appBase}cocina`
+
 const motionTime = { quick: 0.16, standard: 0.24 }
 const motionSpring = { type: 'spring', damping: 30, stiffness: 260 }
 
@@ -66,7 +70,7 @@ function Welcome({ table, onContinue }) {
 }
 
 function QrHelp() {
-  return <main className="qr-help"><Brand/><div className="qr-help-card"><span className="section-kicker">FOGÓN & LEÑA</span><h1>No encontramos<br/>tu mesa.</h1><p>Escanea el código QR que está en tu mesa para abrir la carta. Si necesitas ayuda, nuestro equipo está para atenderte.</p><a className="button button-primary" href="/">Volver a intentar <Icon name="arrow"/></a></div></main>
+  return <main className="qr-help"><Brand/><div className="qr-help-card"><span className="section-kicker">FOGÓN & LEÑA</span><h1>No encontramos<br/>tu mesa.</h1><p>Escanea el código QR que está en tu mesa para abrir la carta. Si necesitas ayuda, nuestro equipo está para atenderte.</p><a className="button button-primary" href={appHome}>Volver a intentar <Icon name="arrow"/></a></div></main>
 }
 
 function DrinkPhotoDialog({ item, onClose }) {
@@ -198,7 +202,7 @@ function MenuPage({ guest, table, onReset }) {
     <div className="menu-app" id="inicio">
       <header className="site-header">
         <Brand compact/>
-        <div className="header-right"><span className="guest-greeting">Hola, <strong>{guest}</strong></span><span className="table-chip">MESA {table || '—'}</span><a className="kitchen-link" href="/cocina">Cocina <span className="staff-led"/></a></div>
+        <div className="header-right"><span className="guest-greeting">Hola, <strong>{guest}</strong></span><span className="table-chip">MESA {table || '—'}</span><a className="kitchen-link" href={kitchenPath}>Cocina <span className="staff-led"/></a></div>
       </header>
 
       <main>
@@ -318,8 +322,8 @@ function KitchenPage() {
   const ready = orders.filter((order) => order.status === 'listo')
 
   return <main className="kitchen-page">
-    <header className="kitchen-header"><Brand compact/><a className="back-menu" href="/">← Volver a la carta</a><div className="connection-status"><span className={isSupabaseConfigured ? 'live-dot' : 'demo-dot'}/>{status}</div></header>
-    {!isSupabaseConfigured ? <section className="kitchen-setup"><div className="setup-icon"><Icon name="flame" size={24}/></div><span className="section-kicker">PANEL DEL RESTAURANTE</span><h1>Pedidos en cocina</h1><p>Esta demo actualiza pedidos entre pestañas del mismo navegador. Para recibir pedidos en vivo desde todos los celulares, conecta un proyecto Supabase.</p><a className="button button-primary" href="/">Probar desde la carta <Icon name="arrow"/></a><div className="setup-checklist"><strong>Para activar el modo en vivo:</strong><span>1. Crea un proyecto Supabase.</span><span>2. Copia la URL y la clave pública en <code>.env</code>.</span><span>3. Ejecuta <code>supabase/schema.sql</code> y crea el usuario de cocina.</span></div></section>
+    <header className="kitchen-header"><Brand compact/><a className="back-menu" href={appHome}>← Volver a la carta</a><div className="connection-status"><span className={isSupabaseConfigured ? 'live-dot' : 'demo-dot'}/>{status}</div></header>
+    {!isSupabaseConfigured ? <section className="kitchen-setup"><div className="setup-icon"><Icon name="flame" size={24}/></div><span className="section-kicker">PANEL DEL RESTAURANTE</span><h1>Pedidos en cocina</h1><p>Esta demo actualiza pedidos entre pestañas del mismo navegador. Para recibir pedidos en vivo desde todos los celulares, conecta un proyecto Supabase.</p><a className="button button-primary" href={appHome}>Probar desde la carta <Icon name="arrow"/></a><div className="setup-checklist"><strong>Para activar el modo en vivo:</strong><span>1. Crea un proyecto Supabase.</span><span>2. Copia la URL y la clave pública en <code>.env</code>.</span><span>3. Ejecuta <code>supabase/schema.sql</code> y crea el usuario de cocina.</span></div></section>
       : !session ? <form className="staff-login" onSubmit={login}><span className="section-kicker">ACCESO DEL EQUIPO</span><h1>Panel de cocina</h1><label htmlFor="staff-email">Correo del equipo</label><input autoComplete="username" id="staff-email" onChange={(e) => setEmail(e.target.value)} type="email" value={email}/><label htmlFor="staff-password">Contraseña</label><input autoComplete="current-password" id="staff-password" onChange={(e) => setPassword(e.target.value)} type="password" value={password}/>{error && <p className="form-error">{error}</p>}<button className="button button-primary" type="submit">Entrar al panel <Icon name="arrow"/></button></form>
       : <section className="orders-board"><div className="board-title"><div><span className="section-kicker">FOGÓN & LEÑA</span><h1>Pedidos de hoy</h1></div><button className="logout-button" onClick={() => supabase.auth.signOut()} type="button"><Icon name="logout" size={17}/> Cerrar sesión</button></div>{error && <p className="form-error">{error}</p>}<div className="order-columns"><OrderColumn title="Nuevos" orders={newOrders} action="Aceptar pedido" nextStatus="en preparación" onStatus={changeStatus}/><OrderColumn title="En preparación" orders={preparing} action="Marcar listo" nextStatus="listo" onStatus={changeStatus}/><OrderColumn title="Listos" orders={ready}/></div></section>}
   </main>
@@ -332,7 +336,7 @@ function OrderColumn({ title, orders, action, nextStatus, onStatus }) {
 export default function App() {
   const table = getQrTable()
   const [guest, setGuest] = useState('')
-  const isKitchen = window.location.pathname.replace(/\/$/, '') === '/cocina'
+  const isKitchen = window.location.pathname.replace(/\/$/, '') === `${appBase.replace(/\/$/, '')}/cocina`
   function continueToMenu(name) { setGuest(name) }
   function resetGuest() {
     setGuest('')

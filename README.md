@@ -31,6 +31,12 @@ La base de datos vuelve a calcular los nombres y precios de cada pedido contra `
 
 Cada QR debe apuntar a la URL pública del menú con el número de mesa, por ejemplo `https://TU-DOMINIO/?mesa=4`. Cambia el número en cada etiqueta. La dirección definitiva se genera después de desplegar la aplicación.
 
+## Publicar en GitHub Pages
+
+El repositorio incluye un flujo de GitHub Actions que compila y publica el sitio al subir cambios a `main`. La URL del proyecto tendrá la forma `https://TU-USUARIO.github.io/fogon-y-lena/?mesa=4`. El panel de cocina se abre en `/fogon-y-lena/cocina`.
+
+Para activar el primer despliegue, crea el repositorio público `fogon-y-lena`, súbele la rama `main` y, en Settings → Pages, selecciona GitHub Actions como fuente. El enlace aparecerá al finalizar el flujo de Actions.
+
 ## Contenido pendiente
 
 La carta se transcribió de las tres imágenes del menú de Fogones & Leña compartidas el 12 de diciembre de 2026. Las descripciones se redactaron brevemente a partir de los nombres; las fotos son ilustrativas. Jugos, licores y platos especiales sin precio visible muestran “Consultar” y no se pueden agregar al pedido hasta confirmar sus importes. Revisa la transcripción contra el menú original antes de publicarla.
