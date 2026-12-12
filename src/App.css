@@ -280,10 +280,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .section-heading { align-items: end; margin-bottom: 20px; }
   .section-heading h2 { font-size: 48px; }
   .section-heading > p { font-size: 10px; text-align: right; }
-  .menu-toolbar { align-items: stretch; flex-direction: column; gap: 10px; padding: 6px 0 0; margin-bottom: 17px; }
-  .search-field { width: 100%; height: 38px; }
-  .category-tabs { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-  .category-tab { min-width: 0; min-height: 37px; padding: 0 6px; font-size: 10px; }
+  .menu-toolbar { align-items: stretch; flex-direction: column; gap: 0; padding: 6px 0 0; margin-bottom: 17px; }
+  .category-tabs { margin: 0; padding: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 7px 9px; }
+  .category-tab { min-width: 0; min-height: 37px; padding: 0 14px; font-size: 10px; }
   .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .juice-section, .liquor-section { padding: 42px 19px; }
   .juice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }

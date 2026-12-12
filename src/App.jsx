@@ -115,8 +115,7 @@ function Brand({ compact = false }) {
 function MenuPage({ guest, table, onReset }) {
   const reduceMotion = useReducedMotion()
   const drawerRef = useRef(null)
-  const [activeCategory, setActiveCategory] = useState('todo')
-  const [search, setSearch] = useState('')
+  const [activeCategory, setActiveCategory] = useState('entradas')
   const [cart, setCart] = useState({})
   const [cartOpen, setCartOpen] = useState(false)
   const [sending, setSending] = useState(false)
@@ -126,15 +125,11 @@ function MenuPage({ guest, table, onReset }) {
   const [selectedDish, setSelectedDish] = useState(null)
   const closeDrinkPhoto = () => setSelectedDrink(null)
 
-  const visibleItems = useMemo(() => menuItems.filter((item) => {
-    const matchesCategory = activeCategory === 'todo' || item.category === activeCategory
-    const query = search.trim().toLocaleLowerCase('es')
-    return matchesCategory && (!query || `${item.name} ${item.description}`.toLocaleLowerCase('es').includes(query))
-  }), [activeCategory, search])
+  const visibleItems = useMemo(() => menuItems.filter((item) => item.category === activeCategory), [activeCategory])
 
   const isDrinksCategory = activeCategory === 'jugos' || activeCategory === 'licores'
-  const showJuices = activeCategory === 'todo' || activeCategory === 'jugos'
-  const showLiquors = activeCategory === 'todo' || activeCategory === 'licores'
+  const showJuices = activeCategory === 'jugos'
+  const showLiquors = activeCategory === 'licores'
 
   const cartItems = menuItemsWithDrinks.filter((item) => cart[item.id])
   const itemCount = cartItems.reduce((sum, item) => sum + cart[item.id], 0)
@@ -206,13 +201,11 @@ function MenuPage({ guest, table, onReset }) {
       </header>
 
       <main>
-        <section className="menu-section" id="carta">
-          <div className="section-heading"><div><span className="section-kicker">{isDrinksCategory ? 'BEBIDAS DE LA CASA' : 'DE LA PARRILLA A TU MESA'}</span><h2>{activeCategory === 'jugos' ? 'Jugos' : activeCategory === 'licores' ? 'Licores' : activeCategory === 'todo' ? 'La carta' : categories.find((category) => category.id === activeCategory)?.label || 'La carta'}</h2></div><p>{isDrinksCategory ? 'Elige tu bebida favorita.' : <>Elige a tu ritmo.<br/>Nosotros cuidamos el fuego.</>}</p></div>
+        <section className="menu-section" id="carta" aria-label="Carta del restaurante">
           <div className="menu-toolbar">
             <div className="category-tabs" aria-label="Filtrar por categoría">
               {categories.map((category) => <button aria-pressed={activeCategory === category.id} className={`category-tab${activeCategory === category.id ? ' active' : ''}`} key={category.id} onClick={() => { setActiveCategory(category.id); window.setTimeout(() => document.getElementById(category.id === 'jugos' ? 'juice-title' : category.id === 'licores' ? 'liquor-title' : 'carta')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }} type="button">{category.label}</button>)}
             </div>
-            <label className="search-field"><Icon name="search" size={18}/><input aria-label="Buscar en la carta" onChange={(e) => setSearch(e.target.value)} placeholder="Buscar un plato" value={search}/>{search && <button aria-label="Limpiar búsqueda" onClick={() => setSearch('')} type="button"><Icon name="close" size={16}/></button>}</label>
           </div>
           {!isDrinksCategory && <div className="menu-grid" aria-live="polite">
             {visibleItems.map((item, index) => <motion.article className="dish" key={item.id} initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionTime.standard, delay: reduceMotion ? 0 : index * motionTime.quick }}>
@@ -222,7 +215,6 @@ function MenuPage({ guest, table, onReset }) {
               </button>
               <div className="dish-actions">{item.pricePending ? <span className="price-pending">Precio por confirmar</span> : cart[item.id] ? <div className="qty-control" aria-label={`${cart[item.id]} unidades de ${item.name}`}><button aria-label="Quitar uno" onClick={() => changeQty(item.id, -1)} type="button"><Icon name="minus" size={16}/></button><span>{cart[item.id]}</span><button aria-label="Agregar uno" onClick={() => changeQty(item.id, 1)} type="button"><Icon name="plus" size={16}/></button></div> : <button className="add-dish" onClick={() => changeQty(item.id, 1)} type="button"><span>Agregar</span><Icon name="plus" size={17}/></button>}</div>
             </motion.article>)}
-            {!visibleItems.length && <div className="no-results"><span>No encontramos ese plato.</span><button onClick={() => { setSearch(''); setActiveCategory('todo') }} type="button">Ver toda la carta</button></div>}
           </div>}
           {!isDrinksCategory && <><p className="sample-disclaimer">Carta y precios transcritos de las imágenes compartidas. Los jugos, licores y especiales sin precio publicado requieren confirmación. Las fotos son referencias ilustrativas.</p>
           <p className="photo-credits">Fotografías ilustrativas: Unsplash. Reemplazar por fotos propias del restaurante cuando estén disponibles.</p></>}
