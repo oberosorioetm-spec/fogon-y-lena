@@ -1,7 +1,6 @@
 // Transcripción de la carta compartida por Fogones & Leña.
 // Descripciones y fotografías son provisionales cuando no aparecen en el impreso.
 export const categories = [
-  { id: 'todo', label: 'Todo' },
   { id: 'entradas', label: 'Entradas' },
   { id: 'asados', label: 'Asados' },
   { id: 'mar', label: 'Mar' },

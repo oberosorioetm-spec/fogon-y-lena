@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
-import { categories, drinkItems, formatPrice, heroPhoto, liquorGroups, menuItems, menuItemsWithDrinks } from './data/menu'
+import { categories, drinkItems, formatPrice, liquorGroups, menuItems, menuItemsWithDrinks } from './data/menu'
 import { beerPhoto, juicePhoto } from './data/drink-art'
 import { createOrder, getOrders, subscribeToOrders, updateOrderStatus } from './lib/orders'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
@@ -206,20 +206,6 @@ function MenuPage({ guest, table, onReset }) {
       </header>
 
       <main>
-        <section className="menu-hero">
-          <div className="hero-copy">
-            <div className="hero-eyebrow"><span className="live-dot"/> RESTAURANTE TRADICIONAL</div>
-            <h1>Fogones<br/><em>& Leña.</em></h1>
-            <p>Sabores de nuestra tierra, carnes a la parrilla y cocina hecha para compartir.</p>
-          <a className="hero-link" href="#carta">Ver menú y ordenar <Icon name="arrow" size={17}/></a>
-          </div>
-          <div className="hero-art">
-            <img src={heroPhoto.src} alt="Parrillada al fuego, fotografía de referencia" fetchPriority="high"/>
-            <div className="hero-art-caption"><span>COCINA AL FUEGO</span><span>FUEGO LENTO</span></div>
-          </div>
-          <div className="hero-aside"><span>COCINA</span><span>AL CARBÓN</span><span className="aside-line"/><span>DESDE LA LEÑA</span></div>
-        </section>
-
         <section className="menu-section" id="carta">
           <div className="section-heading"><div><span className="section-kicker">{isDrinksCategory ? 'BEBIDAS DE LA CASA' : 'DE LA PARRILLA A TU MESA'}</span><h2>{activeCategory === 'jugos' ? 'Jugos' : activeCategory === 'licores' ? 'Licores' : activeCategory === 'todo' ? 'La carta' : categories.find((category) => category.id === activeCategory)?.label || 'La carta'}</h2></div><p>{isDrinksCategory ? 'Elige tu bebida favorita.' : <>Elige a tu ritmo.<br/>Nosotros cuidamos el fuego.</>}</p></div>
           <div className="menu-toolbar">
