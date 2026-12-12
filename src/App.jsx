@@ -215,8 +215,6 @@ function MenuPage({ guest, table, onReset }) {
               <div className="dish-actions">{item.pricePending ? <span className="price-pending">Precio por confirmar</span> : cart[item.id] ? <div className="qty-control" aria-label={`${cart[item.id]} unidades de ${item.name}`}><button aria-label="Quitar uno" onClick={() => changeQty(item.id, -1)} type="button"><Icon name="minus" size={16}/></button><span>{cart[item.id]}</span><button aria-label="Agregar uno" onClick={() => changeQty(item.id, 1)} type="button"><Icon name="plus" size={16}/></button></div> : <button className="add-dish" onClick={() => changeQty(item.id, 1)} type="button"><span>Agregar</span><Icon name="plus" size={17}/></button>}</div>
             </motion.article>)}
           </div>}
-          {!isDrinksCategory && <><p className="sample-disclaimer">Carta y precios transcritos de las imágenes compartidas. Los jugos, licores y especiales sin precio publicado requieren confirmación. Las fotos son referencias ilustrativas.</p>
-          <p className="photo-credits">Fotografías ilustrativas: Unsplash. Reemplazar por fotos propias del restaurante cuando estén disponibles.</p></>}
         </section>
         {showJuices && <section className={`juice-section${activeCategory === 'jugos' ? ' drinks-focused' : ''}`} aria-labelledby="juice-title">
           <div className="section-heading"><div><span className="section-kicker">BEBIDAS NATURALES</span><h2 id="juice-title">Jugos</h2></div><p>Pregunta por el sabor<br/>y tamaño disponibles.</p></div>
