@@ -15,7 +15,7 @@ function getQrTable() {
 
 const appBase = import.meta.env.BASE_URL
 const appHome = appBase
-const kitchenPath = `${appBase}cocina`
+const kitchenPath = `${appBase}?admin=1`
 
 const motionTime = { quick: 0.16, standard: 0.24 }
 const motionSpring = { type: 'spring', damping: 30, stiffness: 260 }
@@ -361,6 +361,7 @@ export default function App() {
   const table = getQrTable()
   const [guest, setGuest] = useState('')
   const isKitchen = window.location.pathname.replace(/\/$/, '') === `${appBase.replace(/\/$/, '')}/cocina`
+    || new URLSearchParams(window.location.search).get('admin') === '1'
   function continueToMenu(name) { setGuest(name) }
   function resetGuest() {
     setGuest('')
