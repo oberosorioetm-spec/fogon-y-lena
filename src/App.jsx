@@ -56,7 +56,6 @@ function Welcome({ table, onContinue }) {
         </section>
         <form className="welcome-form" onSubmit={submit}>
           <div className="form-head"><span>Antes de empezar</span><span className="form-step">MESA {table}</span></div>
-          <div className="table-confirm"><span>Estás en la mesa</span><strong>{table}</strong><Icon name="check" size={18}/></div>
           <label htmlFor="guest-name">¿Cómo te llamas?</label>
           <input autoComplete="given-name" id="guest-name" maxLength={48} onChange={(e) => { setName(e.target.value); setError('') }} placeholder="Tu nombre" value={name}/>
           {error && <p className="form-error" role="alert">{error}</p>}
