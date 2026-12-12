@@ -224,9 +224,7 @@ function MenuPage({ guest, table, onReset }) {
           <div className="section-heading"><div><span className="section-kicker">PARA ACOMPAÑAR</span><h2 id="liquor-title">Jugos y licores</h2></div><p>Pregunta por disponibilidad<br/>y precios al equipo.</p></div>
           <div className="liquor-grid">{liquorGroups.map((group) => <article className="liquor-group" key={group.title}><h3>{group.title}</h3>{group.title === 'Cervezas' ? <div className="beer-grid">{group.items.map((name) => { const photo = beerPhoto(name); return <button className="beer-card" key={name} onClick={() => setSelectedDrink({ name, photo })} type="button"><img src={photo.src} alt={`Foto de ${name}`} loading="lazy"/><strong>{name}</strong><small>{photo.note ? 'Foto referencial · ver detalle' : `${photo.author} · ${photo.license}`}</small></button> })}</div> : <ul>{group.items.map((name) => <li key={name}>{name} <small>· consultar</small></li>)}</ul>}</article>)}</div>
         </section>}
-        <section className="closing-strip"><Icon name="flame" size={18}/><p>Del fuego a tu mesa, <em>sin apuro.</em></p><span>FOGÓN & LEÑA</span></section>
       </main>
-      <footer className="site-footer"><Brand compact/><span>© FOGÓN Y LEÑA · COCINA AL FUEGO</span></footer>
 
       {notice && <div className="toast" role="status">{notice}<button aria-label="Cerrar" onClick={() => setNotice('')} type="button"><Icon name="close" size={16}/></button></div>}
       {itemCount > 0 && <button className="cart-fab" onClick={() => setCartOpen(true)} type="button"><span className="cart-count">{itemCount}</span><span>Ver pedido</span><strong>{formatPrice(total)}</strong><Icon name="bag" size={19}/></button>}

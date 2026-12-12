@@ -135,12 +135,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .dish-detail-actions .button { width: 100%; justify-content: space-between; }
 .no-results { grid-column: 1 / -1; padding: 36px 0; display: flex; justify-content: space-between; align-items: center; color: #686b63; font-size: 13px; }
 .no-results button { border: 0; background: none; color: #b94e2b; text-decoration: underline; }
-.closing-strip { display: flex; align-items: center; justify-content: center; gap: 13px; min-height: 74px; background: var(--orange); color: #fff5df; }
-.closing-strip p { font-family: var(--font-display); font-size: 21px; text-transform: uppercase; font-weight: 600; margin: 0; }
-.closing-strip em { font-style: normal; }
-.closing-strip > span { position: absolute; right: clamp(20px, 9vw, 140px); font-size: 9px; letter-spacing: .13em; }
-.site-footer { background: var(--ink); color: var(--muted); display: flex; align-items: center; justify-content: space-between; padding: 22px clamp(20px, 5vw, 76px); font-size: 9px; letter-spacing: .12em; }
-.site-footer button { border: 0; background: transparent; color: #dedbd2; font-size: 10px; text-decoration: underline; text-underline-offset: 3px; }
 
 .welcome-screen { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; color: var(--white); background: radial-gradient(ellipse at 8% 72%, rgba(130,58,20,.21), transparent 38%), #2b1005; padding: 0 clamp(24px, 5.8vw, 92px); }
 .welcome-rail { height: 88px; display: flex; align-items: center; border-bottom: 1px solid rgba(255,243,215,.14); }
@@ -310,12 +304,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .dish-topline { align-items: center; flex-direction: row; gap: 5px; }
   .dish-actions { justify-content: flex-end; }
   .add-dish { min-width: 92px; height: 34px; }
-  .closing-strip { min-height: 66px; justify-content: flex-start; padding: 0 20px; }
-  .closing-strip p { font-size: 18px; }
-  .closing-strip > span { position: static; margin-left: auto; font-size: 7px; }
-  .site-footer { gap: 10px; padding: 19px 16px; }
-  .site-footer > span { display: none; }
-  .site-footer button { font-size: 9px; }
   .welcome-screen { min-height: 100vh; min-height: 100svh; padding: 0 18px; }
   .welcome-rail { height: 72px; }
   .welcome-rail .brand-mark { width: 34px; height: 34px; }
